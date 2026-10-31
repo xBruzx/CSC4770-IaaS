@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>API Test Page</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 820px; margin: 2rem auto; padding: 0 1rem; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+  th, td { border-bottom: 1px solid #ddd; padding: .4rem; text-align: left; }
+  code { background: #f2f2f2; padding: 0 .3rem; }
+  .cap { background: #f5f7fa; padding: .8rem; border-radius: 6px; }
+</style>
+</head>
+<body>
+<h1>Backend API test page</h1>
+<p>Temporary test page for checking the backend. UI to be added later. Full API docs: <a href="/docs">/docs</a></p>
+
+<div class="cap" id="cap">Loading capacity…</div>
+
+<h2>Deploy a VM</h2>
+<form id="f">
+  <input id="name" placeholder="vm-name" required pattern="[a-z0-9][a-z0-9-]*">
+  <select id="tpl"><option value="small">small</option><option value="medium">medium</option></select>
+  <button>Deploy</button>
+  <span id="msg"></span>
+</form>
+
+<table>
+  <thead><tr><th>Name</th><th>Status</th><th>IP</th><th>Connect</th><th></th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+
+<script>
+// Re-draws the capacity box and the VM table with fresh data from the backend
+async function refresh() {
+  // Which size is selected in the dropdown ("small" or "medium")
+  const tpl = document.getElementById('tpl').value;
+  // Call both endpoints at the same time and wait for both JSON responses
+  const [vms, cap] = await Promise.all([
+    fetch('/api/vms').then(r => r.json()),                                // list of VMs
+    fetch('/api/host/capacity?template_id=' + tpl).then(r => r.json()),  // capacity numbers
+  ]);
+  // Fill the grey capacity box with the numbers
+  document.getElementById('cap').textContent =
+    `Active VMs: ${cap.active_vms} · Can still deploy: ${cap.remaining_vms} (${tpl}) · ` +
+    `Max on this host: ${cap.max_vms}, limited by ${cap.limiting_resource} · ` +
+    `Host: ${cap.host.cpus} CPUs, ${cap.host.memory_mb} MB RAM, ${cap.host.disk_free_gb} GB free disk`;
+  // Build one table row per VM. "?? '…'" shows … while the IP is still null.
+  document.getElementById('rows').innerHTML = vms.map(v => `
+    <tr><td>${v.name}</td><td>${v.status}</td><td>${v.ip_address ?? '…'}</td>
+    <td><code>${v.ssh_command ?? 'waiting for IP'}</code></td>
+    <td><button onclick="terminate('${v.id}')">Terminate</button></td></tr>`).join('');
+}
+// Terminate button: send DELETE /api/vms/<id>, then redraw
+async function terminate(id) { await fetch('/api/vms/' + id, {method: 'DELETE'}); refresh(); }
+
+// Deploy form: runs when "Deploy" is clicked
+document.getElementById('f').onsubmit = async e => {
+  e.preventDefault();  // stop the browser from reloading the page (default form behavior)
+  // POST the name and size as JSON to /api/vms
+  const r = await fetch('/api/vms', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({name: document.getElementById('name').value, template_id: document.getElementById('tpl').value})});
+  // If it failed (duplicate name, at capacity...), show the backend's error message
+  document.getElementById('msg').textContent = r.ok ? '' : (await r.json()).detail;
+  refresh();
+};
+// Changing the size dropdown updates the capacity numbers for that size
+document.getElementById('tpl').onchange = refresh;
+// Draw once now, then every 2 seconds so "provisioning" -> "running" shows up on its own
+refresh(); setInterval(refresh, 2000);
+</script>
+</body>
+</html>

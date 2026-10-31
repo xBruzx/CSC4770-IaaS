@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+jinja2
+psutil
+httpx      # needed by FastAPI's TestClient for tests
+pytest
+# libvirt-python   # uncomment once we decide on virtualbox or something else
