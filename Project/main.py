@@ -9,7 +9,7 @@ from routes.vms import router as vm_router
 app = FastAPI(title="VM Manager")
 
 #app knows where the css and javascript files are gonna be
-app.mount("/static", StaticFiles(directory="static"))
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 #app knows where the html file is going to be
 templates = Jinja2Templates(directory="templates")

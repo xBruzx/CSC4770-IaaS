@@ -1,11 +1,42 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<meta lang="en">
-	<title>CSC4770-IaaS</title>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{{ title }}</title>
+
+    <!-- Connect CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', path='/css/styles.css') }}">
 </head>
+
 <body>
-	<h1>CSC4770-IaaS Home</h1>
-	<p>This is the start of something great...</p>
+
+    <header>
+        <h1>PROJECT v0.1</h1>
+        <p>PANELS 0/2 | CONNECTED 0</p>
+    </header>
+
+    <main>
+        <section id="vm1">
+            <h2>VM SLOT 1</h2>
+            <button onclick="activateVM(1)">
+                Activate VM 1
+            </button>
+        </section>
+
+        <section id="vm2">
+            <h2>VM SLOT 2</h2>
+            <button onclick="activateVM(2)">
+                Activate VM 2
+            </button>
+        </section>
+    </main>
+
+    <!-- Connect JavaScript -->
+    <script src="{{ url_for('static', path='/js/app.js') }}"></script>
+
 </body>
 </html>

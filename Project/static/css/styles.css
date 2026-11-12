@@ -1,0 +1,34 @@
+/* Body styling, determines the overall appearance of the page (color, size, etc.) */
+body {
+    background-color: #090c10;
+    color: #00ff99;
+    font-family: monospace;
+}
+
+/* Header styling, determines the appearance of the header (color, size, etc.) */
+header {
+    padding: 20px;
+    border-bottom: 1px solid #263445;
+}
+
+/* Main content styling */
+main {
+    display: flex;
+}
+
+/* Section styling, determines the layout of each of the VM1 or VM2 boxes (color, size, etc.) */
+section {
+    flex: 1;
+    padding: 300px; /* edit this right here if you want to make the boxes bigger (dont make it too big it'll push the other one off the screen) */
+    text-align: center;
+    border: 1px solid #263445;
+}
+
+/* Button styling, determines the appearance of the VM1 and VM2 buttons (color, size, etc.) */
+button {
+    background: transparent;
+    color: #00ff99;
+    border: 1px solid #00ff99;
+    padding: 10px 20px;
+    cursor: pointer;
+}
