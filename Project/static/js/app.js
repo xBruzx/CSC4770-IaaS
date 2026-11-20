@@ -72,6 +72,9 @@ function updateVMPanel(slot, vm) {
     document.getElementById(`vm${slot}-ram`).textContent =
         `${vm.memory_mb} MB`;
 
+    document.getElementById(`vm${slot}-view`).hidden =
+        vm.status !== "running";
+
     document.getElementById(`vm${slot}-activate`).hidden = true;
     document.getElementById(`vm${slot}-delete`).hidden = false;
 }
@@ -145,6 +148,7 @@ function resetVMPanel(slot) {
     document.getElementById(`vm${slot}-ram`).textContent =
         "N/A";
 
+    document.getElementById(`vm${slot}-view`).hidden = true;
     document.getElementById(`vm${slot}-activate`).hidden = false;
     document.getElementById(`vm${slot}-delete`).hidden = true;
 }
@@ -158,6 +162,51 @@ function updateVMCount(vms) {
     document.getElementById("vm-count").textContent =
         `ACTIVE VMS: ${activeVMs.length} / 2`;
 }
+
+
+async function viewVM(slot) {
+    try {
+        const response = await fetch("/api/vms");
+
+        if (!response.ok) {
+            throw new Error("Unable to retrieve VMs");
+        }
+
+        const vms = await response.json();
+
+        const vm = vms.find(
+            vm => vm.name === `vm-${slot}`
+        );
+
+        if (!vm) {
+            alert("VM not found.");
+            return;
+        }
+
+        document.getElementById("viewer-title").textContent =
+            `Console: ${vm.name}`;
+
+        document.getElementById("viewer-status").textContent =
+            `Status: ${vm.status}`;
+
+        document.getElementById("viewer-ip").textContent =
+            `IP: ${vm.ip_address || "Pending"}`;
+
+        document.getElementById("viewer-ssh").textContent =
+            `SSH: ${vm.ssh_command || "Not available"}`;
+
+        document.getElementById("vm-viewer").hidden = false;
+
+    } catch (error) {
+        console.error("Error opening VM viewer:", error);
+        alert(error.message);
+    }
+}
+
+function closeVMViewer() {
+    document.getElementById("vm-viewer").hidden = true;
+}
+
 
 document.addEventListener("DOMContentLoaded", () => {
     initializeVMs();

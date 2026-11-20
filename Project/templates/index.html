@@ -46,6 +46,11 @@
                     hidden>
                 Terminate VM 1
             </button>
+            <button id="vm1-view"
+                    onclick="viewVM(1)"
+                    hidden>
+                View VM 1
+            </button>
         </section>
 
         <!-- VM SLOT 2 -->
@@ -71,10 +76,40 @@
                     hidden>
                 Terminate VM 2
             </button>
+            <button id="vm2-view"
+                    onclick="viewVM(2)"
+                    hidden>
+                View VM 2
+            </button>
         </section>
 
     </main>
     
+    <!-- VM Viewer -->
+<div id="vm-viewer" class="vm-viewer" hidden>
+
+    <div class="viewer-header">
+        <h2 id="viewer-title">VM Console</h2>
+
+        <button onclick="closeVMViewer()">
+            Close
+        </button>
+    </div>
+
+    <div class="viewer-content">
+
+        <p id="viewer-status">Status: Unknown</p>
+        <p id="viewer-ip">IP: N/A</p>
+        <p id="viewer-ssh">SSH: N/A</p>
+
+        <div id="terminal-container">
+            <p>VM console is not connected.</p>
+            <p>Waiting for backend terminal support...</p>
+        </div>
+
+    </div>
+</div>
+
     <!-- Connect JavaScript -->
     <script src="{{ url_for('static', path='/js/app.js') }}"></script>
 
