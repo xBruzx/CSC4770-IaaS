@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title VM Manager Launcher
+title VM Manager
 
 echo Starting VM Manager...
 where py >nul 2>&1
