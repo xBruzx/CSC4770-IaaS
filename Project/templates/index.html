@@ -15,26 +15,66 @@
 <body>
 
     <header>
-        <h1>PROJECT v0.1</h1>
-        <p>PANELS 0/2 | CONNECTED 0</p>
+        <h1>VM Manager</h1>
+        <p>Manage your virtual machines! :33333</p>
+
+        <p id="vm-count">ACTIVE VMS: 0 / 2</p>
     </header>
 
-    <main>
+<main>
+
+        <!-- VM SLOT 1 -->
         <section id="vm1">
             <h2>VM SLOT 1</h2>
-            <button onclick="activateVM(1)">
+
+            <p id="vm1-status">Status: Inactive</p>
+
+            <div id="vm1-details">
+                <p>Name: <span id="vm1-name">None</span></p>
+                <p>IP: <span id="vm1-ip">N/A</span></p>
+                <p>CPU: <span id="vm1-cpu">N/A</span></p>
+                <p>RAM: <span id="vm1-ram">N/A</span></p>
+            </div>
+
+            <button id="vm1-activate"
+                    onclick="activateVM(1)">
                 Activate VM 1
             </button>
-        </section>
 
-        <section id="vm2">
-            <h2>VM SLOT 2</h2>
-            <button onclick="activateVM(2)">
-                Activate VM 2
+            <button id="vm1-delete"
+                    onclick="deleteVM(1)"
+                    hidden>
+                Terminate VM 1
             </button>
         </section>
-    </main>
 
+        <!-- VM SLOT 2 -->
+        <section id="vm2">
+            <h2>VM SLOT 2</h2>
+
+            <p id="vm2-status">Status: Inactive</p>
+
+            <div id="vm2-details">
+                <p>Name: <span id="vm2-name">None</span></p>
+                <p>IP: <span id="vm2-ip">N/A</span></p>
+                <p>CPU: <span id="vm2-cpu">N/A</span></p>
+                <p>RAM: <span id="vm2-ram">N/A</span></p>
+            </div>
+
+            <button id="vm2-activate"
+                    onclick="activateVM(2)">
+                Activate VM 2
+            </button>
+
+            <button id="vm2-delete"
+                    onclick="deleteVM(2)"
+                    hidden>
+                Terminate VM 2
+            </button>
+        </section>
+
+    </main>
+    
     <!-- Connect JavaScript -->
     <script src="{{ url_for('static', path='/js/app.js') }}"></script>
 

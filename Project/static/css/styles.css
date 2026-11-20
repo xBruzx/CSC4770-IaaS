@@ -13,15 +13,26 @@ header {
 
 /* Main content styling */
 main {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    padding: 20px;
 }
 
-/* Section styling, determines the layout of each of the VM1 or VM2 boxes (color, size, etc.) */
 section {
-    flex: 1;
-    padding: 300px; /* edit this right here if you want to make the boxes bigger (dont make it too big it'll push the other one off the screen) */
+    min-width: 0;
+    min-height: 350px;
+    padding: 30px;
     text-align: center;
     border: 1px solid #263445;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    main {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* Button styling, determines the appearance of the VM1 and VM2 buttons (color, size, etc.) */
@@ -31,4 +42,37 @@ button {
     border: 1px solid #00ff99;
     padding: 10px 20px;
     cursor: pointer;
+}
+
+/* VM information */
+section p {
+    margin: 12px 0;
+}
+
+/* VM details */
+section div {
+    margin: 25px 0;
+}
+
+/* Space between buttons */
+section button {
+    margin: 10px;
+}
+
+/* Hidden buttons must stay hidden */
+button[hidden] {
+    display: none;
+}
+
+/* Footer resource information */
+footer {
+    padding: 20px;
+    border-top: 1px solid #263445;
+    text-align: center;
+}
+
+/* Button hover effect */
+button:hover {
+    background-color: #00ff99;
+    color: #090c10;
 }
