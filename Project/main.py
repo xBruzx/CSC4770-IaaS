@@ -26,11 +26,6 @@ async def home(request: Request):
         context={"title": "IaaS"}
     )
 
-#basic page just for testing purposes this will be replaced with the actual thing later
-@app.get("/api-test", response_class=HTMLResponse)
-async def api_test(request: Request):
-    return templates.TemplateResponse(request=request, name="api_test.html")
-
 #launches the app
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000

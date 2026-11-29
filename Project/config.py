@@ -1,8 +1,5 @@
 import os
 
-#Reads the hyporviser environment variable, "fake" simulates VMs for the sake of moving on to making the frontend and API
-HYPERVISOR = os.getenv("HYPERVISOR", "fake")
-
 # Resources held back for the host OS 
 HOST_RESERVED_MEMORY_MB = 2048   
 HOST_RESERVED_DISK_GB = 10       
@@ -19,5 +16,3 @@ TEMPLATES = {
     "medium": {"id": "medium", "name": "Ubuntu Server (medium)", "vcpus": 2, "memory_mb": 2048, "disk_gb": 20},
 }
 
-# How many seconds the fake hypervisor pretends booting takes before a VM, switches from "provisioning" to "running" and gets an IP
-FAKE_BOOT_SECONDS = 5

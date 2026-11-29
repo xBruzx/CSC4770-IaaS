@@ -22,76 +22,22 @@ def _real_host_info():
         "disk_free_gb": round(shutil.disk_usage(config.VM_STORAGE_PATH).free / 1024**3, 1),
     }
 
-
-class FakeHypervisor: 
-    """Pretends to run VMs, can be removed after LibvirtHypervisor is fully implemented, this was just 
-    here for the sake of getting a general idea of how the project would work
-    """
-
-    def __init__(self):
-        #All fake vms, stored as vm_id: and vm_dict(wiped every time the server restarts)
-        self._vms = {}
-        #first VM gets .10, next .11, etc.
-        self._ip_counter = itertools.count(10)
-
-    def host_info(self):
-        return _real_host_info()  
-
-    def list_vms(self):
-        #Update each VM's status (see if it finished booting), then return them all
-        return [self._refresh(vm) for vm in self._vms.values()]
-
-    def get_vm(self, vm_id):
-        #None if the ID doesn't exist
-        vm = self._vms.get(vm_id) 
-        #Refresh status if found                 
-        return self._refresh(vm) if vm else None   
-
-    def create_vm(self, name, template, ssh_public_key=None):
-        vm_id = str(uuid.uuid4())   
-        # Store a new VM record. It starts as "provisioning" with no IP yet
-        self._vms[vm_id] = {
-            "id": vm_id, "name": name, "status": "provisioning",
-            # copy the size from the template so the VM remembers its resources
-            "template_id": template["id"], "vcpus": template["vcpus"],
-            "memory_mb": template["memory_mb"], "disk_gb": template["disk_gb"],
-            "ip_address": None, "ssh_user": "ubuntu", "created_at": _now(),
-        }
-        return self._vms[vm_id]
-
-    def destroy_vm(self, vm_id):
-        #pop removes the VM and returns it, or returns None if it wasn't there
-        #So this returns True if something was deleted, False if not
-        return self._vms.pop(vm_id, None) is not None
-
-    def _refresh(self, vm):
-        #Fakes the boot once FAKE_BOOT_SECONDS have passed, mark the VM running
-        booted = (_now() - vm["created_at"]).total_seconds() >= config.FAKE_BOOT_SECONDS
-        if vm["status"] == "provisioning" and booted:
-            vm["status"] = "running"
-            # Hand out the next fake IP 
-            vm["ip_address"] = f"192.168.122.{next(self._ip_counter)}"
-        return vm
-
-
 class LibvirtHypervisor:
     def __init__(self, uri="qemu:///system"):
-        #Imported here (not at the top) so FakeHypervisor works without libvirt installed
         import libvirt
         self.libvirt = libvirt          
-        #Connect to the system-wide QEMU hypervisor (I think this is how it gets connected?)
+        #Connect to the system-wide QEMU hypervisor 
         self.conn = libvirt.open(uri)
 
     def host_info(self):
         info = _real_host_info()   
-        #getInfo() returns a list: cpu model, memory MB, cpu count, MHz
-        #The "*_" swallows the rest of the listthat isn't needed
+        #getInfo() returns a list of cpu model, memory MB, cpu count, MHz
         _model, mem_mb, cpus, *_ = self.conn.getInfo()
         info.update(cpus=cpus, memory_mb=mem_mb)   
         return info
 
     def list_vms(self):
-        #listAllDomains(): every VM libvirt knows about ("domain" = libvirt's word for VM)
+        #listAllDomains(): every VM libvirt knows about 
         return [self._to_dict(d) for d in self.conn.listAllDomains()]
 
     def get_vm(self, vm_id):
@@ -146,7 +92,7 @@ _instance = None
 
 def get_hypervisor():
     #Returns shared hyperfisor
-    global _instance   #change the module-level variable above
+    global _instance  
     if _instance is None:
         # Pick the implementation based on the HYPERVISOR setting in config.py
         _instance = LibvirtHypervisor() if config.HYPERVISOR == "libvirt" else FakeHypervisor()

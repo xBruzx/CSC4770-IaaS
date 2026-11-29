@@ -23,7 +23,7 @@ def _with_ssh(vm):
 @router.get("/health")
 def health():
     # Returning a dict = FastAPI turns it into JSON automatically
-    return {"status": "ok", "hypervisor": config.HYPERVISOR}
+    return {"status": "ok"}
 
 
 # GET /api/templates, list of VM sizes the user can pick
