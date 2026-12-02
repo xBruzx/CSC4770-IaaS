@@ -37,23 +37,13 @@ async function activateVM(vmId) {
 
 //calls the current list of VMs from the backend
 async function fetchVMs() {
-    try {
         const response = await fetch("/api/vms");
 
         if (!response.ok) {
-            throw new Error("Failed to fetch VMs");
+            throw new Error(`Backend error: ${response.status}`);
         }
 
-        const vms = await response.json();
-
-        console.log("Current VMs:", vms);
-
-        return vms;
-
-    } catch (error) {
-        console.error("Error fetching VMs:", error);
-        return [];
-    }
+        return await response.json();
 }
 
 function updateVMPanel(slot, vm) {
@@ -80,27 +70,52 @@ function updateVMPanel(slot, vm) {
 }
 
 async function initializeVMs() {
-    const vms = await fetchVMs();
+    const connectionStatus =
+        document.getElementById("connection-status");
 
-    // Update active VM counter
-    updateVMCount(vms);
+    try {
+        const vms = await fetchVMs();
 
-    // Update VM panels
-    for (let slot = 1; slot <= 2; slot++) {
+        connectionStatus.textContent = "BACKEND: CONNECTED";
+        connectionStatus.style.color = "#00ff99";
 
-        const vm = vms.find(
-            vm => vm.name === `vm-${slot}`
-        );
+        updateVMCount(vms);
 
-        if (vm) {
-            updateVMPanel(slot, vm);
-        } else {
-            resetVMPanel(slot);
+        for (let slot = 1; slot <= 2; slot++) {
+            const vm = vms.find(
+                vm => vm.name === `vm-${slot}`
+            );
+
+            if (vm) {
+                updateVMPanel(slot, vm);
+            } else {
+                resetVMPanel(slot);
+            }
+
+            document.getElementById(
+                `vm${slot}-activate`
+            ).disabled = false;
+        }
+
+    } catch (error) {
+        console.error("Backend connection failed:", error);
+
+        connectionStatus.textContent =
+            `BACKEND: ${error.message}`;
+
+        connectionStatus.style.color = "#ff5555";
+
+        document.getElementById("vm-count").textContent =
+            "ACTIVE VMS: UNKNOWN";
+
+        for (let slot = 1; slot <= 2; slot++) {
+            document.getElementById(
+                `vm${slot}-activate`
+            ).disabled = true;
         }
     }
 }
 
-document.addEventListener("DOMContentLoaded", initializeVMs);
 
 async function deleteVM(slot) {
     const vms = await fetchVMs();
