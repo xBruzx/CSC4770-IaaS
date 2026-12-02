@@ -1,5 +1,11 @@
 import os
 
+# Hypervisor mode: "fake" or "libvirt"
+HYPERVISOR = os.getenv("HYPERVISOR", "libvirt")
+
+# Simulated VM boot time in seconds
+FAKE_BOOT_SECONDS = 5
+
 # Resources held back for the host OS 
 HOST_RESERVED_MEMORY_MB = 2048   
 HOST_RESERVED_DISK_GB = 10       

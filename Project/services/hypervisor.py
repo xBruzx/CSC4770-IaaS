@@ -2,6 +2,7 @@ import io
 import os
 import shutil
 import subprocess
+import itertools
 import tempfile
 import uuid
 import xml.etree.ElementTree as ET
@@ -36,6 +37,70 @@ def _real_host_info():
         "disk_free_gb": round(shutil.disk_usage(config.VM_STORAGE_PATH).free / 1024**3, 1),
     }
 
+class FakeHypervisor:
+    #Simulates virtual machines for frontend development.
+    #Added this back so you can test the frontend on a Windows environment
+
+    def __init__(self):
+        self._vms = {}
+        self._ip_counter = itertools.count(10)
+
+    def host_info(self):
+        used_disk = sum(
+            vm["disk_gb"] for vm in self._vms.values()
+        )
+
+        return {
+            "cpus": 8,
+            "memory_mb": 16384,
+            "disk_free_gb": 200 - used_disk
+        }
+
+    def list_vms(self):
+        return [
+            self._refresh(vm)
+            for vm in self._vms.values()
+        ]
+
+    def get_vm(self, vm_id):
+        vm = self._vms.get(vm_id)
+
+        return self._refresh(vm) if vm else None
+
+    def create_vm(self, name, template, ssh_public_key=None):
+        vm_id = str(uuid.uuid4())
+
+        self._vms[vm_id] = {
+            "id": vm_id,
+            "name": name,
+            "status": "provisioning",
+            "template_id": template["id"],
+            "vcpus": template["vcpus"],
+            "memory_mb": template["memory_mb"],
+            "disk_gb": template["disk_gb"],
+            "ip_address": None,
+            "ssh_user": config.SSH_USER,
+            "created_at": _now()
+        }
+
+        return self._vms[vm_id]
+
+    def destroy_vm(self, vm_id):
+        return self._vms.pop(vm_id, None) is not None
+
+    def _refresh(self, vm):
+        booted = (
+            _now() - vm["created_at"]
+        ).total_seconds() >= config.FAKE_BOOT_SECONDS
+
+        if vm["status"] == "provisioning" and booted:
+            vm["status"] = "running"
+
+            vm["ip_address"] = (
+                f"192.0.2.{next(self._ip_counter)}"
+            )
+
+        return vm
 
 class LibvirtHypervisor:
     def __init__(self, uri="qemu:///system"):
@@ -356,5 +421,14 @@ def get_hypervisor():
     #Returns shared hyperfisor
     global _instance   
     if _instance is None:
-        _instance = LibvirtHypervisor()
+
+        if config.HYPERVISOR == "fake":
+            _instance = FakeHypervisor()
+
+        elif config.HYPERVISOR == "libvirt":
+            _instance = LibvirtHypervisor()
+
+        else:
+            raise HypervisorError(f"Unknown hypervisor: {config.HYPERVISOR}")
+
     return _instance
