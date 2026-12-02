@@ -1,10 +1,11 @@
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 import uvicorn
 import sys
 from routes.vms import router as vm_router 
+from services.hypervisor import HypervisorError
 
 app = FastAPI(title="VM Manager")
 
@@ -16,6 +17,11 @@ templates = Jinja2Templates(directory="templates")
 
 #plugs in endpoints
 app.include_router(vm_router)
+
+#if a VM operation fails, send JSON error
+@app.exception_handler(HypervisorError)
+async def hypervisor_error(request: Request, exc: HypervisorError):
+    return JSONResponse(status_code=500, content={"detail": str(exc)})
 
 #shoves the html template onto the web page and we're in there
 @app.get("/", response_class=HTMLResponse)

@@ -75,12 +75,9 @@ def create_vm(body: VMCreate):
     if compute_capacity(hv.host_info(), active, template)["remaining_vms"] < 1:
         raise HTTPException(409, "Host is at capacity")
 
-    try:
-        # Actually creates vm, fake: stores it in memory
-        vm = hv.create_vm(body.name, template, body.ssh_public_key)
-    except NotImplementedError as e:
-        #if libvirt implementation isn't finished yet, 501 = "Not Implemented"
-        raise HTTPException(501, str(e))
+    # Actually creates the VM through the hypervisor
+    # (if it fails, main.py turns the HypervisorError into a JSON error)
+    vm = hv.create_vm(body.name, template, body.ssh_public_key)
     return _with_ssh(vm)
 
 

@@ -2,5 +2,6 @@ fastapi
 uvicorn
 jinja2
 psutil
+pyyaml
 pytest
-# libvirt-python   # uncomment once we decide on virtualbox or something else
+# libvirt-python   # Ubuntu host only: sudo apt install libvirt-dev pkg-config, then pip install libvirt-python
