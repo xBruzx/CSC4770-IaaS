@@ -115,3 +115,62 @@ button:hover {
     text-align: left;
     overflow: auto;
 }
+
+select {
+    background-color: #090c10;
+    color: #00ff99;
+    border: 1px solid #263445;
+    padding: 10px;
+    font-family: monospace;
+    max-width: 100%;
+    border-radius: 4px;
+}
+
+select:focus {
+    outline: 1px solid #00ff99;
+}
+
+.host-resources {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    padding: 20px;
+}
+
+.resource-card {
+    background-color: #090c10;
+    border: 1px solid #263445;
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+}
+
+.resource-card h3 {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.resource-card p {
+    color: #00ff99;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+@media (max-width: 768px) {
+    .host-resources {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    border-color: #64748b;
+    color: #64748b;
+}
+
+button:disabled:hover {
+    background-color: transparent;
+    color: #64748b;
+}

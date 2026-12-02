@@ -2,6 +2,8 @@
 async function activateVM(vmId) {
     const vmName = `vm-${vmId}`;
 
+    const templateId = document.getElementById(`vm${vmId}-template`).value;
+
     try {
         const response = await fetch("/api/vms", {
             method: "POST",
@@ -10,7 +12,7 @@ async function activateVM(vmId) {
             },
             body: JSON.stringify({
                 name: vmName,
-                template_id: "small"
+                template_id: templateId
             })
         });
 
@@ -37,18 +39,26 @@ async function activateVM(vmId) {
 
 //calls the current list of VMs from the backend
 async function fetchVMs() {
-        const response = await fetch("/api/vms");
+    const response = await fetch("/api/vms");
 
-        if (!response.ok) {
-            throw new Error(`Backend error: ${response.status}`);
-        }
+    if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
 
-        return await response.json();
+        throw new Error(
+            typeof error.detail === "string"
+                ? error.detail
+                : `Backend error: ${response.status}`
+        );
+    }
+
+    return await response.json();
 }
 
 function updateVMPanel(slot, vm) {
     document.getElementById(`vm${slot}-status`).textContent =
         `Status: ${vm.status}`;
+
+    document.getElementById(`vm${slot}-config`).hidden = true;
 
     document.getElementById(`vm${slot}-name`).textContent =
         vm.name;
@@ -67,6 +77,18 @@ function updateVMPanel(slot, vm) {
 
     document.getElementById(`vm${slot}-activate`).hidden = true;
     document.getElementById(`vm${slot}-delete`).hidden = false;
+
+        const statusColors = {
+    provisioning: "#eab308",
+    running: "#00ff99",
+    stopped: "#f97316",
+    terminating: "#f97316",
+    terminated: "#94a3b8",
+    error: "#ff5555"
+};
+
+document.getElementById(`vm${slot}-status`).style.color =
+    statusColors[vm.status] || "#94a3b8";
 }
 
 async function initializeVMs() {
@@ -150,6 +172,10 @@ async function deleteVM(slot) {
 function resetVMPanel(slot) {
     document.getElementById(`vm${slot}-status`).textContent =
         "Status: Inactive";
+    document.getElementById(`vm${slot}-status`).style.color =
+    "#94a3b8";
+
+    document.getElementById(`vm${slot}-config`).hidden = false;
 
     document.getElementById(`vm${slot}-name`).textContent =
         "None";
@@ -167,6 +193,7 @@ function resetVMPanel(slot) {
     document.getElementById(`vm${slot}-activate`).hidden = false;
     document.getElementById(`vm${slot}-delete`).hidden = true;
 }
+
 
 function updateVMCount(vms) {
     const activeVMs = vms.filter(vm =>
@@ -228,4 +255,45 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Refresh VM information every 3 seconds
     setInterval(initializeVMs, 3000);
+
+    updateHostResources();
+    setInterval(updateHostResources, 10000);
 });
+
+async function updateHostResources() {
+    try {
+        const response = await fetch(
+            "/api/host/capacity?template_id=small"
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to retrieve host resources");
+        }
+
+        const data = await response.json();
+
+        document.getElementById("host-cpu").textContent =
+            `${data.host.cpus} logical CPUs`;
+
+        document.getElementById("host-memory").textContent =
+            `${(data.host.memory_mb / 1024).toFixed(1)} GB`;
+
+        document.getElementById("host-disk").textContent =
+            `${data.host.disk_free_gb} GB`;
+
+        document.getElementById("host-capacity").textContent =
+            `${data.remaining_vms} more small VMs`;
+
+    } catch (error) {
+        console.error(error);
+
+        for (const id of [
+            "host-cpu",
+            "host-memory",
+            "host-disk",
+            "host-capacity"
+        ]) {
+            document.getElementById(id).textContent = "Unavailable";
+        }
+    }
+}
