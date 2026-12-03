@@ -77,45 +77,6 @@ button:hover {
     color: #090c10;
 }
 
-
-/* VM Viewer */
-.vm-viewer {
-    margin: 20px;
-    padding: 20px;
-    border: 1px solid #00ff99;
-    border-radius: 8px;
-    background-color: #090c10;
-}
-
-/* Keep viewer hidden when closed */
-.vm-viewer[hidden] {
-    display: none;
-}
-
-.viewer-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #263445;
-    padding-bottom: 10px;
-}
-
-.viewer-content {
-    padding: 20px 0;
-}
-
-/* Terminal appearance */
-#terminal-container {
-    background-color: #000;
-    color: #00ff99;
-    border: 1px solid #263445;
-    padding: 20px;
-    min-height: 250px;
-    font-family: monospace;
-    text-align: left;
-    overflow: auto;
-}
-
 select {
     background-color: #090c10;
     color: #00ff99;
@@ -132,7 +93,7 @@ select:focus {
 
 .host-resources {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 20px;
     padding: 20px;
 }
@@ -157,12 +118,6 @@ select:focus {
     font-weight: bold;
 }
 
-@media (max-width: 768px) {
-    .host-resources {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
 button:disabled {
     opacity: 0.4;
     cursor: not-allowed;
@@ -173,4 +128,360 @@ button:disabled {
 button:disabled:hover {
     background-color: transparent;
     color: #64748b;
+}
+
+.vm-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+    color: #eab308;
+}
+
+.vm-loading[hidden] {
+    display: none;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #263445;
+    border-top: 4px solid #eab308;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation: none;
+    }
+}
+
+/* SSH public key configuration */
+
+.ssh-config {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    margin-top: 15px;
+}
+
+.ssh-config label {
+    color: #00ff99;
+    font-size: 14px;
+}
+
+.ssh-key-input {
+    width: 100%;
+    min-height: 80px;
+    box-sizing: border-box;
+
+    background-color: #090c10;
+    color: #00ff99;
+
+    border: 1px solid #263445;
+    border-radius: 5px;
+
+    padding: 10px;
+
+    font-family: monospace;
+    font-size: 13px;
+
+    resize: vertical;
+}
+
+.ssh-key-input:focus {
+    outline: none;
+    border-color: #00ff99;
+}
+
+.ssh-key-input::placeholder {color: #64748b;}
+
+.ssh-help {
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.ssh-error {
+    color: #ff5555;
+    font-size: 12px;
+    margin: 0;
+}
+
+.ssh-key-input.invalid {border-color: #ff5555;}
+
+.ssh-key-input.valid {border-color: #00ff99;}
+
+/* SSH connection section */
+
+.ssh-connection {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    margin: 15px 0;
+    padding: 15px;
+
+    border: 1px solid #263445;
+    border-radius: 6px;
+}
+
+.ssh-connection[hidden] {
+    display: none;
+}
+
+.ssh-connection label {
+    color: #00ff99;
+    font-size: 14px;
+}
+
+.ssh-command-container {
+    background-color: #000000;
+    border: 1px solid #263445;
+    border-radius: 4px;
+
+    padding: 12px;
+    overflow-x: auto;
+}
+
+.ssh-command-container code {
+    color: #00ff99;
+    font-family: monospace;
+    font-size: 13px;
+    white-space: nowrap;
+    user-select: all;
+}
+
+.copy-ssh-button {
+    background-color: transparent;
+    color: #00ff99;
+
+    border: 1px solid #00ff99;
+    border-radius: 4px;
+
+    padding: 10px;
+    font-family: monospace;
+    cursor: pointer;
+
+    transition: background-color 0.2s,
+                color 0.2s;
+}
+
+.copy-ssh-button:not(:disabled):hover {
+    background-color: #00ff99;
+    color: #090c10;
+}
+
+.copy-feedback {
+    color: #00ff99;
+    font-size: 12px;
+    min-height: 15px;
+    margin: 0;
+}
+
+/* VM Capacity Dashboard */
+
+.capacity-resources {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 20px;
+    padding: 0 20px 20px;
+}
+
+.capacity-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 8px;
+}
+
+.capacity-card h3 {
+    margin-bottom: 10px;
+}
+
+.capacity-card p {
+    color: #00ff99;
+    font-size: 26px;
+    font-weight: bold;
+    margin: 5px 0;
+}
+
+.capacity-card small {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.capacity-card hr {
+    width: 100%;
+    border: none;
+    border-top: 1px solid #263445;
+    margin: 10px 0;
+}
+
+.capacity-bar {
+    width: 90%;
+    height: 8px;
+
+    background-color: #263445;
+    border-radius: 5px;
+
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.capacity-fill {
+    width: 0%;
+    height: 100%;
+
+    background-color: #00ff99;
+
+    transition: width 0.4s ease,
+                background-color 0.4s ease;
+}
+
+@media (max-width: 768px) {
+
+    .host-resources {
+        grid-template-columns: 1fr;
+    }
+
+    .capacity-resources {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* VM Details Viewer */
+
+.vm-viewer {
+    position: fixed;
+    inset: 5%;
+    z-index: 1000;
+
+    background-color: #090c10;
+    border: 1px solid #263445;
+    border-radius: 8px;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+}
+
+.viewer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 15px 20px;
+
+    border-bottom: 1px solid #263445;
+}
+
+.viewer-content {
+    padding: 20px;
+
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    min-height: 0;
+
+    gap: 20px;
+
+    overflow-y: auto;
+}
+
+.viewer-details {
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 15px;
+}
+
+.viewer-card {
+    border: 1px solid #263445;
+    border-radius: 6px;
+
+    padding: 20px;
+
+    text-align: center;
+}
+
+.viewer-card h3 {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.viewer-card p {
+    color: #00ff99;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.viewer-connection,
+.viewer-instructions {
+    border: 1px solid #263445;
+    border-radius: 6px;
+
+    padding: 20px;
+}
+
+.viewer-connection {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+.viewer-instructions ol {
+    color: #94a3b8;
+
+    padding-left: 25px;
+
+    line-height: 1.8;
+}
+
+.viewer-instructions p {
+    color: #94a3b8;
+
+    font-size: 13px;
+}
+
+@media (max-width: 768px) {
+
+    .viewer-details {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .vm-viewer {
+        inset: 2%;
+    }
+}
+
+/* Keep viewer hidden when closed */
+.vm-viewer[hidden] {
+    display: none !important;
 }

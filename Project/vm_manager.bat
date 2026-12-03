@@ -1,11 +1,11 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title VM Manager - Development Mode
+title VM Manager
 
-set "HYPERVISOR=fake"
+set "HYPERVISOR=libvirt"
 
-echo Starting VM Manager in development mode...
+echo Starting VM Manager...
 
 where py >nul 2>&1
 if %errorlevel%==0 (

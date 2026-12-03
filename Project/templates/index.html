@@ -9,20 +9,21 @@
 
     <!-- Connect CSS -->
     <link rel="stylesheet"
-      href="{{ url_for('static', path='/css/styles.css') }}?v=3">
+      href="{{ url_for('static', path='/css/styles.css') }}?v=9">
 </head>
 
 <body>
 
     <header>
         <h1>VM Manager</h1>
-        <p>Manage your virtual machines! :33333</p>
+        <p>Manage your virtual machines!</p>
         
         <p id="connection-status">Connecting to backend...</p>
-        <p id="vm-count">ACTIVE VMS: 0 / 2</p>
+        <p id="vm-count">ACTIVE VMS: 0</p>
     </header>
 
 <div class="host-resources">
+
     <div class="resource-card">
         <h3>Host CPU</h3>
         <p id="host-cpu">N/A</p>
@@ -38,12 +39,65 @@
         <p id="host-disk">N/A</p>
     </div>
 
-    <div class="resource-card">
-        <h3>Remaining Capacity</h3>
-        <p id="host-capacity">N/A</p>
-    </div>
 </div>
 
+<div class="capacity-resources">
+
+    <!-- Small VM Capacity -->
+    <div class="resource-card capacity-card">
+
+        <h3>Small VM Capacity</h3>
+
+        <p id="small-max">N/A</p>
+        <small>Maximum capacity</small>
+
+        <hr>
+
+        <p id="small-remaining">N/A</p>
+        <small>Additional VMs available</small>
+
+        <div class="capacity-bar">
+            <div id="small-capacity-fill"
+                 class="capacity-fill">
+            </div>
+        </div>
+
+        <small>1 vCPU | 1 GB RAM | 10 GB Disk</small>
+
+        <small id="small-limiting">
+            Limiting resource: N/A
+        </small>
+
+    </div>
+
+    <!-- Medium VM Capacity -->
+    <div class="resource-card capacity-card">
+
+        <h3>Medium VM Capacity</h3>
+
+        <p id="medium-max">N/A</p>
+        <small>Maximum capacity</small>
+
+        <hr>
+
+        <p id="medium-remaining">N/A</p>
+        <small>Additional VMs available</small>
+
+        <div class="capacity-bar">
+            <div id="medium-capacity-fill"
+                 class="capacity-fill">
+            </div>
+        </div>
+
+        <small>2 vCPU | 2 GB RAM | 20 GB Disk</small>
+
+        <small id="medium-limiting">
+            Limiting resource: N/A
+        </small>
+
+    </div>
+
+</div>
 <main>
 
         <!-- VM SLOT 1 -->
@@ -52,25 +106,77 @@
 
             <p id="vm1-status">Status: Inactive</p>
 
+            <div id="vm1-loading" class="vm-loading" hidden>
+                <div class="spinner"></div>
+                <p id="vm1-loading-text">Provisioning VM...</p>
+            </div>
+
             <div id="vm1-details">
+                <p id="vm1-age">Age: N/A</p>
                 <p>Name: <span id="vm1-name">None</span></p>
                 <p>IP: <span id="vm1-ip">N/A</span></p>
                 <p>CPU: <span id="vm1-cpu">N/A</span></p>
                 <p>RAM: <span id="vm1-ram">N/A</span></p>
+                <p id="vm1-disk">Disk: N/A</p>
+                <p id="vm1-template-info">Template: N/A</p>
+                <p id="vm1-created">Created: N/A</p>
             </div>
 
             <div id="vm1-config">
+
+                <div class="ssh-config">
+
+                    <label for="vm1-ssh-key">
+                        SSH Public Key (Optional)
+                    </label>
+
+                    <textarea
+                        id="vm1-ssh-key"
+                        class="ssh-key-input"
+                        placeholder="ssh-ed25519 AAAA... user@computer"
+                        rows="3"
+                        spellcheck="false"
+                        autocomplete="off"
+                    ></textarea>
+
+                    <small class="ssh-help">
+                        Paste your SSH public key to configure remote access.
+                        Never enter your private key.
+                    </small>
+
+                    <p id="vm1-ssh-error"
+                    class="ssh-error"
+                    aria-live="polite"></p>
+
+                </div>
+
                 <label for="vm1-template">VM Size:</label>
 
                 <select id="vm1-template">
-                    <option value="small">
-                        Small - 1 CPU, 1 GB RAM, 10 GB Disk
-                    </option>
-
-                    <option value="medium">
-                        Medium - 2 CPU, 2 GB RAM, 20 GB Disk
-                    </option>
+                    <option value="">Loading templates...</option>
                 </select>
+            </div>
+
+            <div id="vm1-ssh-connection"
+                class="ssh-connection"
+                hidden>
+
+                <label>SSH Connection</label>
+
+                <div class="ssh-command-container">
+                    <code id="vm1-ssh-command">N/A</code>
+                </div>
+
+                <button id="vm1-copy-ssh"
+                        class="copy-ssh-button"
+                        onclick="copySSHCommand(1)">
+                    Copy SSH Command
+                </button>
+
+                <p id="vm1-copy-feedback"
+                class="copy-feedback"
+                aria-live="polite"></p>
+
             </div>
 
             <button id="vm1-activate"
@@ -96,26 +202,79 @@
 
             <p id="vm2-status">Status: Inactive</p>
 
+            <div id="vm2-loading" class="vm-loading" hidden>
+                <div class="spinner"></div>
+                <p id="vm2-loading-text">Provisioning VM...</p>
+            </div>
+
             <div id="vm2-details">
+                <p id="vm2-age">Age: N/A</p>
                 <p>Name: <span id="vm2-name">None</span></p>
                 <p>IP: <span id="vm2-ip">N/A</span></p>
                 <p>CPU: <span id="vm2-cpu">N/A</span></p>
                 <p>RAM: <span id="vm2-ram">N/A</span></p>
+                <p id="vm2-disk">Disk: N/A</p>
+                <p id="vm2-template-info">Template: N/A</p>
+                <p id="vm2-created">Created: N/A</p>
             </div>
 
             <div id="vm2-config">
+
+                <div class="ssh-config">
+
+                    <label for="vm2-ssh-key">
+                        SSH Public Key (Optional)
+                    </label>
+
+                    <textarea
+                        id="vm2-ssh-key"
+                        class="ssh-key-input"
+                        placeholder="ssh-ed25519 AAAA... user@computer"
+                        rows="3"
+                        spellcheck="false"
+                        autocomplete="off"
+                    ></textarea>
+
+                    <small class="ssh-help">
+                        Paste your SSH public key to configure remote access.
+                        Never enter your private key.
+                    </small>
+
+                    <p id="vm2-ssh-error"
+                    class="ssh-error"
+                    aria-live="polite"></p>
+
+                </div>
+
                 <label for="vm2-template">VM Size:</label>
 
                 <select id="vm2-template">
-                    <option value="small">
-                        Small - 1 CPU, 1 GB RAM, 10 GB Disk
-                    </option>
-
-                    <option value="medium">
-                        Medium - 2 CPU, 2 GB RAM, 20 GB Disk
-                    </option>
+                    <option value="">Loading templates...</option>
                 </select>
             </div>
+
+            <div id="vm2-ssh-connection"
+                class="ssh-connection"
+                hidden>
+
+                <label>SSH Connection</label>
+
+                <div class="ssh-command-container">
+                    <code id="vm2-ssh-command">N/A</code>
+                </div>
+
+                <button id="vm2-copy-ssh"
+                        class="copy-ssh-button"
+                        onclick="copySSHCommand(2)">
+                    Copy SSH Command
+                </button>
+
+                <p id="vm2-copy-feedback"
+                class="copy-feedback"
+                aria-live="polite"></p>
+
+            </div>
+
 
             <button id="vm2-activate"
                     onclick="activateVM(2)">
@@ -136,33 +295,99 @@
 
     </main>
     
-    <!-- VM Viewer -->
+<!-- VM Viewer -->
 <div id="vm-viewer" class="vm-viewer" hidden>
 
     <div class="viewer-header">
-        <h2 id="viewer-title">VM Console</h2>
+
+        <h2 id="viewer-title">VM Details</h2>
 
         <button onclick="closeVMViewer()">
             Close
         </button>
+
     </div>
 
     <div class="viewer-content">
 
-        <p id="viewer-status">Status: Unknown</p>
-        <p id="viewer-ip">IP: N/A</p>
-        <p id="viewer-ssh">SSH: N/A</p>
+        <div class="viewer-details">
 
-        <div id="terminal-container">
-            <p>VM console is not connected.</p>
-            <p>Waiting for backend terminal support...</p>
+            <div class="viewer-card">
+                <h3>Status</h3>
+                <p id="viewer-status">Unknown</p>
+            </div>
+
+            <div class="viewer-card">
+                <h3>IP Address</h3>
+                <p id="viewer-ip">N/A</p>
+            </div>
+
+            <div class="viewer-card">
+                <h3>Template</h3>
+                <p id="viewer-template">N/A</p>
+            </div>
+
+            <div class="viewer-card">
+                <h3>CPU</h3>
+                <p id="viewer-cpu">N/A</p>
+            </div>
+
+            <div class="viewer-card">
+                <h3>Memory</h3>
+                <p id="viewer-memory">N/A</p>
+            </div>
+
+            <div class="viewer-card">
+                <h3>Disk</h3>
+                <p id="viewer-disk">N/A</p>
+            </div>
+
+        </div>
+
+        <div class="viewer-connection">
+
+            <h3>SSH Connection</h3>
+
+            <div class="ssh-command-container">
+                <code id="viewer-ssh">N/A</code>
+            </div>
+
+            <button id="viewer-copy-ssh"
+                    class="copy-ssh-button"
+                    onclick="copyViewerSSH()">
+                Copy SSH Command
+            </button>
+
+            <p id="viewer-copy-feedback"
+               class="copy-feedback"
+               aria-live="polite"></p>
+
+        </div>
+
+        <div class="viewer-instructions">
+
+            <h3>How to Connect</h3>
+
+            <ol>
+                <li>Copy the SSH command above.</li>
+                <li>Open PowerShell or a terminal.</li>
+                <li>Paste the command and press Enter.</li>
+                <li>Authenticate using your configured credentials.</li>
+            </ol>
+
+            <p>
+                Closing this window will not terminate
+                your virtual machine.
+            </p>
+
         </div>
 
     </div>
+
 </div>
 
     <!-- Connect JavaScript -->
-    <script src="{{ url_for('static', path='/js/app.js') }}?v=3"></script>
+    <script src="{{ url_for('static', path='/js/app.js') }}?v=9"></script>
 
 </body>
 </html>
