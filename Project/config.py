@@ -17,7 +17,7 @@ CPU_OVERCOMMIT_RATIO = 1.0
 VM_STORAGE_PATH = os.getenv("VM_STORAGE_PATH", "/var/lib/libvirt/images")
 
 #libvirt storage pool for that folder (the backend creates and deletes VM disks through it)
-STORAGE_POOL = "default"
+STORAGE_POOL = os.getenv("STORAGE_POOL", "default")
 
 #Ubuntu cloud image every VM's disk is built on top of
 BASE_IMAGE_PATH = "/var/lib/libvirt/images/base/noble-server-cloudimg-amd64.img"
