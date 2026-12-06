@@ -276,8 +276,8 @@ class LibvirtHypervisor:
         return "#cloud-config\n" + yaml.safe_dump(cloud_config, sort_keys=False)
 
     def _create_seed(self, pool, seed_name, vm_id, name, ssh_public_key):
-        if not shutil.which("cloud-localds"):
-            raise HypervisorError("cloud-localds not found. Install it on the host with: sudo apt install cloud-image-utils")
+        if not shutil.which("genisoimage"):
+            raise HypervisorError("genisoimage not found. Install it on the host with: sudo dnf install genisoimage (Rocky) / sudo apt install genisoimage (Ubuntu)")
         #Build the ISO in a temp folder, then copy it into the storage pool through libvirt
         with tempfile.TemporaryDirectory() as tmp:
             user_data = os.path.join(tmp, "user-data")
@@ -288,10 +288,10 @@ class LibvirtHypervisor:
             with open(meta_data, "w") as f:
                 f.write(f"instance-id: {vm_id}\nlocal-hostname: {name}\n")
             try:
-                subprocess.run(["cloud-localds", iso_path, user_data, meta_data],
+                subprocess.run(["genisoimage", "-output", iso_path, "-volid", "cidata", "-joliet", "-rock", user_data, meta_data],
                                check=True, capture_output=True, text=True)
             except subprocess.CalledProcessError as e:
-                raise HypervisorError(f"cloud-localds failed: {e.stderr.strip()}") from e
+                raise HypervisorError(f"genisoimage failed: {e.stderr.strip()}") from e
             with open(iso_path, "rb") as f:
                 data = f.read()
 
